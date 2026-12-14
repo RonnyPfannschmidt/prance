@@ -55,13 +55,14 @@ __license__ = "MIT"
 __all__ = ()
 
 import copy
+from typing import Any
 
 import prance.util.url as _url
 
 try:
     import orjson as _orjson
 except ImportError:
-    _orjson = None
+    _orjson = None  # type: ignore[assignment]
 
 
 def _deepcopy_specs(value):
@@ -114,11 +115,11 @@ def default_reclimit_handler(limit, parsed_url, recursions=()):
     path = []
     for rc in recursions:
         path.append("{}#/{}".format(rc[0], "/".join(rc[1])))
-    path = "\n".join(path)
+    path_str = "\n".join(path)
 
     raise _url.ResolutionError(
         f"Recursion reached limit of {limit} trying to "
-        f'resolve "{parsed_url.geturl()}"!\n{path}'
+        f'resolve "{parsed_url.geturl()}"!\n{path_str}'
     )
 
 
@@ -201,6 +202,7 @@ class RefResolver:
         self.__encoding = options.get("encoding", None)
         self.__strict = options.get("strict", True)
 
+        self._url_key: tuple[Any, bool] | None
         if self.url:
             self.parsed_url = _url.absurl(self.url)
             self._url_key = (_url.urlresource(self.parsed_url), self.__strict)
@@ -517,9 +519,10 @@ class RefResolver:
 
     def _translate_value(self, ref_key, ref_url, resolved_value):
         """Wrap resolved_value for TRANSLATE_EXTERNAL if needed."""
-        translate = (self.__resolve_method == TRANSLATE_EXTERNAL) and (
-            self.parsed_url.path != ref_url.path
-        )
+        translate = False
+        if self.__resolve_method == TRANSLATE_EXTERNAL:
+            assert self.parsed_url is not None, "translating requires a base URL"
+            translate = self.parsed_url.path != ref_url.path
         if translate:
             dref_url = self._collect_soft_refs(
                 ref_url, list(ref_key[1]), resolved_value
@@ -527,7 +530,7 @@ class RefResolver:
             return {"$ref": "#/components/schemas/" + dref_url}
         return resolved_value
 
-    def _apply_changes(self, partial, changes):
+    def _apply_changes(self, partial, changes: dict[tuple, Any]):
         """Apply a dict of {path: value} substitutions, shortest-path-first."""
         if not changes:
             return partial

@@ -9,6 +9,8 @@ __copyright__ = "Copyright (c) 2016-2018 Jens Finkhaeuser"
 __license__ = "MIT"
 __all__ = ()
 
+from typing import Any
+
 
 class CacheSpecsMixin:
     """
@@ -18,6 +20,9 @@ class CacheSpecsMixin:
     """
 
     __CACHED_SPECS = "__cached_specs"
+
+    # Provided by the parser class this is mixed into.
+    specification: Any
 
     def specs_updated(self):
         """

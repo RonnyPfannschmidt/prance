@@ -61,6 +61,13 @@ dev = [
     "sphinx>=8.1.3,<8.2",
     "towncrier>=25.8.0",
 ]
+typing = [
+    "mypy>=2.4",
+    "ty>=1.4",
+    "types-requests",
+    "types-PyYAML",
+    "types-jsonschema",
+]
 
 [tool.setuptools]
 zip-safe = true
@@ -106,3 +113,18 @@ force-single-line = true
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "E501"]
+
+[tool.mypy]
+files = ["prance"]
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+# optional backends without type information / not installable everywhere
+module = ["flex", "flex.*", "icu"]
+ignore_missing_imports = true
+
+[tool.ty.src]
+include = ["prance"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = ["flex", "flex.**", "icu"]

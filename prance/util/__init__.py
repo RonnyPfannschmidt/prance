@@ -15,10 +15,11 @@ def stringify_keys(data):
         but the same values.
     """
     from collections.abc import Mapping
+    from typing import Any
 
     assert isinstance(data, Mapping)
 
-    ret = type(data)()
+    ret: Any = type(data)()
     for key, value in data.items():
         if not isinstance(key, str):
             key = str(key)

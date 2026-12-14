@@ -146,6 +146,7 @@ class _RefTranslator:
             ref_url, obj_path = _url.split_url_reference(base_url, ref_string)
             full_path = path + item_path
 
+            assert self.url is not None, "translating requires a base URL"
             if ref_url.path == self.url.path:
                 # Reference to the root document.
                 ref_path = obj_path

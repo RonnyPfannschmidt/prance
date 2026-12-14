@@ -108,8 +108,8 @@ def __parser_for_stdin(
 ) -> tuple:
     """Return a parser instance for a spec read from stdin (``-``)."""
     click.echo('Processing "-" (stdin)...')
-    stream = click.get_text_stream("stdin", encoding=encoding)
-    spec_string = stream.read()
+    with click.open_file("-", encoding=encoding) as stream:
+        spec_string = stream.read()
     parser = __make_parser(
         spec_string=spec_string,
         resolve=resolve,

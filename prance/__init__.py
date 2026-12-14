@@ -109,7 +109,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         self.specification = None
         self.version = None
         self.version_name = None
-        self.version_parsed = ()
+        self.version_parsed: tuple[int, ...] = ()
         self.valid = False
 
         # Add kw args as options
