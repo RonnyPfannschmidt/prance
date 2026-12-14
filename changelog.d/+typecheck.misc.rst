@@ -1,1 +1,1 @@
-Type-check ``prance`` with mypy and ty in CI. Encoding detection no longer crashes when chardet cannot determine an encoding, and ``prance validate -`` no longer uses the deprecated ``click.get_text_stream``.
+Type-check ``prance`` with mypy and ty via pre-commit. Encoding detection no longer crashes when chardet cannot determine an encoding, and ``prance validate -`` no longer uses the deprecated ``click.get_text_stream``.
