@@ -32,7 +32,7 @@ def make_chain_spec(num_models: int = 50) -> dict:
                 "responses": {
                     "200": {"schema": {"$ref": f"#/definitions/Model{i}"}},
                     "201": {
-                        "schema": {"$ref": f"#/definitions/Model{(i+1) % num_models}"}
+                        "schema": {"$ref": f"#/definitions/Model{(i + 1) % num_models}"}
                     },
                 }
             }
@@ -98,9 +98,9 @@ def profile_resolve(spec: dict, url: str, label: str) -> None:
     stats = pstats.Stats(prof)
     stats.strip_dirs()
 
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print(f"  {label}")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
 
     print("\n--- Top 25 by cumulative time ---")
     stats.sort_stats("cumulative")
@@ -171,7 +171,7 @@ def stress_deep_chains(url: str) -> None:
             r = RefResolver(spec, url)
             r.resolve_references()
             elapsed = time.perf_counter() - t0
-            print(f"{depth:>8}  {elapsed*1000:>10.1f}  {'OK':>20}")
+            print(f"{depth:>8}  {elapsed * 1000:>10.1f}  {'OK':>20}")
         except RecursionError:
             print(f"{depth:>8}  {'—':>10}  {'RecursionError':>20}")
         except Exception as e:
@@ -200,7 +200,7 @@ def stress_recursive_refs(url: str) -> None:
             )
             r.resolve_references()
             elapsed = time.perf_counter() - t0
-            print(f"{limit:>10}  {elapsed*1000:>10.1f}  {'OK':>20}")
+            print(f"{limit:>10}  {elapsed * 1000:>10.1f}  {'OK':>20}")
         except RecursionError:
             print(f"{limit:>10}  {'—':>10}  {'RecursionError':>20}")
         except Exception as e:
@@ -225,7 +225,7 @@ def main() -> None:
         if base_time is None:
             base_time = elapsed
         ratio = elapsed / base_time
-        print(f"{n:>8}  {elapsed*1000:>10.1f}  {ratio:>8.1f}x")
+        print(f"{n:>8}  {elapsed * 1000:>10.1f}  {ratio:>8.1f}x")
         sys.stdout.flush()
 
         if elapsed < 2:
@@ -245,7 +245,7 @@ def main() -> None:
         if base_time is None:
             base_time = elapsed
         ratio = elapsed / base_time
-        print(f"{n:>8}  {elapsed*1000:>10.1f}  {ratio:>8.1f}x")
+        print(f"{n:>8}  {elapsed * 1000:>10.1f}  {ratio:>8.1f}x")
         sys.stdout.flush()
 
         if elapsed > 15:

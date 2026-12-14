@@ -28,9 +28,7 @@ def _step_get(obj, key, path_of_obj):
     if isinstance(obj, dict):
         if key not in obj:
             raise KeyError(
-                'Object at "{}" does not contain key: {}'.format(
-                    _str_path(path_of_obj), key
-                )
+                f'Object at "{_str_path(path_of_obj)}" does not contain key: {key}'
             )
         return obj[key]
 
@@ -39,24 +37,22 @@ def _step_get(obj, key, path_of_obj):
             idx = int(key)
         except (ValueError, TypeError):
             raise KeyError(
-                'Sequence at "%s" needs integer indices only, but got: %s'
-                % (_str_path(path_of_obj), key)
+                f'Sequence at "{_str_path(path_of_obj)}" needs integer indices only, '
+                f"but got: {key}"
             )
         if idx < 0 or idx >= len(obj):
             raise IndexError(
-                'Index out of bounds for sequence at "%s": %d'
-                % (_str_path(path_of_obj), idx)
+                f'Index out of bounds for sequence at "{_str_path(path_of_obj)}": {idx}'
             )
         return obj[idx]
 
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Mapping
+    from collections.abc import Sequence
 
     if isinstance(obj, Mapping):
         if key not in obj:
             raise KeyError(
-                'Object at "{}" does not contain key: {}'.format(
-                    _str_path(path_of_obj), key
-                )
+                f'Object at "{_str_path(path_of_obj)}" does not contain key: {key}'
             )
         return obj[key]
 
@@ -65,13 +61,12 @@ def _step_get(obj, key, path_of_obj):
             idx = int(key)
         except (ValueError, TypeError):
             raise KeyError(
-                'Sequence at "%s" needs integer indices only, but got: %s'
-                % (_str_path(path_of_obj), key)
+                f'Sequence at "{_str_path(path_of_obj)}" needs integer indices only, '
+                f"but got: {key}"
             )
         if idx < 0 or idx >= len(obj):
             raise IndexError(
-                'Index out of bounds for sequence at "%s": %d'
-                % (_str_path(path_of_obj), idx)
+                f'Index out of bounds for sequence at "{_str_path(path_of_obj)}": {idx}'
             )
         return obj[idx]
 
@@ -124,7 +119,10 @@ def _step_set_descend(obj, key, path, i, create):
 
     Returns the child container to continue traversal into.
     """
-    from collections.abc import Mapping, MutableMapping, Sequence, MutableSequence
+    from collections.abc import Mapping
+    from collections.abc import MutableMapping
+    from collections.abc import MutableSequence
+    from collections.abc import Sequence
 
     if isinstance(obj, dict):
         if key not in obj:
@@ -172,7 +170,10 @@ def _step_set_descend(obj, key, path, i, create):
 
 def _step_set_final(obj, key, value, path, path_index, create):
     """Set the final key in *obj* to *value*."""
-    from collections.abc import Mapping, MutableMapping, Sequence, MutableSequence
+    from collections.abc import Mapping
+    from collections.abc import MutableMapping
+    from collections.abc import MutableSequence
+    from collections.abc import Sequence
 
     if isinstance(obj, dict):
         if not create and key not in obj:

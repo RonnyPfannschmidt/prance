@@ -9,7 +9,6 @@ import pytest
 
 from prance import BaseParser
 from prance import ValidationError
-from prance.util.fs import FileNotFoundError
 
 from . import none_of
 
@@ -37,14 +36,18 @@ def test_load_fail():
 
 def test_parse_fail():
     with pytest.raises(ValidationError):
-        BaseParser(spec_string="""---
-invalid 'a'sda YAML""")
+        BaseParser(
+            spec_string="""---
+invalid 'a'sda YAML"""
+        )
 
 
 def test_version_fail():
     with pytest.raises(ValidationError):
-        BaseParser(spec_string="""---
-openapi: 4.0.0""")
+        BaseParser(
+            spec_string="""---
+openapi: 4.0.0"""
+        )
 
 
 def test_filename_or_spec():
@@ -104,7 +107,7 @@ def test_cache_specs_mixin(petstore_parser):
 
     # In fact, the objects shouldn't even change.
     assert id(yaml) == id(petstore_parser.yaml()), (
-        "YAML did not change but " "got regenerated!"
+        "YAML did not change but got regenerated!"
     )
 
     # However, when the specs change, then so must the YAML representation.
@@ -118,6 +121,6 @@ def test_cache_specs_mixin(petstore_parser):
 )
 def test_relative_urls_from_string(petstore_parser_from_string):
     # This must succeed
-    assert (
-        petstore_parser_from_string.yaml()
-    ), "Did not get YAML representation of specs!"
+    assert petstore_parser_from_string.yaml(), (
+        "Did not get YAML representation of specs!"
+    )

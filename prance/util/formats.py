@@ -62,7 +62,8 @@ def __format_preferences(filename, content_type):  # noqa: N802
 
 # Basic parse functions
 def __parse_yaml(spec_str):  # noqa: N802
-    from ruamel.yaml import YAML, parser
+    from ruamel.yaml import YAML
+    from ruamel.yaml import parser
 
     try:
         yaml = YAML(typ="safe")
@@ -83,6 +84,7 @@ def __parse_json(spec_str):  # noqa: N802
 # Basic serialization functions
 def __serialize_yaml(specs):  # noqa: N802
     import io
+
     from ruamel.yaml import YAML
 
     yaml = YAML()
