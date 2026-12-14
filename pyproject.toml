@@ -112,12 +112,12 @@ files = ["prance"]
 check_untyped_defs = true
 
 [[tool.mypy.overrides]]
-# optional backends without type information / not installable everywhere
-module = ["flex", "flex.*", "icu"]
+# optional backends not installable everywhere; _version is generated at build
+module = ["flex", "flex.*", "icu", "prance._version"]
 ignore_missing_imports = true
 
 [tool.ty.src]
 include = ["prance"]
 
 [tool.ty.analysis]
-allowed-unresolved-imports = ["flex", "flex.**", "icu"]
+allowed-unresolved-imports = ["flex", "flex.**", "icu", "prance._version"]
