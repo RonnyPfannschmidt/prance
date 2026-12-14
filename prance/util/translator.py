@@ -109,7 +109,7 @@ class _RefTranslator:
                 value = path_get(value, obj_path)
             except (KeyError, IndexError, TypeError) as ex:
                 raise _url.ResolutionError(
-                    f'Cannot resolve reference "{ref_url.geturl()}": {str(ex)}'
+                    f'Cannot resolve reference "{ref_url.geturl()}": {ex!s}'
                 )
 
         # Deep copy value; we don't want to create recursive structures

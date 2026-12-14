@@ -7,7 +7,7 @@ __all__ = ()
 
 
 # Re-define an error for backwards compatibility
-FileNotFoundError = FileNotFoundError  # pragma: no cover
+FileNotFoundError = FileNotFoundError  # noqa: PLW0127  # pragma: no cover
 
 
 # The following constant and function are taken from

@@ -66,7 +66,7 @@ def test_convert_petstore_json(petstore_json):
 
 @pytest.mark.requires_network()
 def test_convert_petstore_yaml_explicit_name(petstore_yaml):
-    converted, content_type = convert.convert_str(petstore_yaml, filename="foo.yml")
+    _converted, content_type = convert.convert_str(petstore_yaml, filename="foo.yml")
 
     # Check correct content type
     assert "yaml" in content_type

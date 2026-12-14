@@ -56,7 +56,7 @@ def absurl(url, relative_to=None):
             url = fs.to_posix(url)
         try:
             parsed = parse.urlparse(url)
-        except Exception as ex:
+        except Exception as ex:  # noqa: BLE001 - urlparse raises varied types
             from .exceptions import raise_from
 
             raise_from(ResolutionError, ex, f"Unable to parse url: {url}")
@@ -150,7 +150,7 @@ def split_url_reference(base_url, reference):
     return parsed_url, obj_path
 
 
-def fetch_url_text(url, cache={}, encoding=None):
+def fetch_url_text(url, cache={}, encoding=None):  # noqa: B006 - shared cache
     """
     Fetch the URL.
 
@@ -219,7 +219,7 @@ def fetch_url_text(url, cache={}, encoding=None):
     return content, content_type
 
 
-def fetch_url(url, cache={}, encoding=None, strict=True):
+def fetch_url(url, cache={}, encoding=None, strict=True):  # noqa: B006 - shared cache
     """
     Fetch the URL and parse the contents.
 

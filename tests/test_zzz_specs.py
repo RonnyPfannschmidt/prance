@@ -24,7 +24,7 @@ def make_name(path, parser, backend, version, file_format, entry):
     version = version.replace(".", "")
     backend = backend.replace("-", "_")
 
-    name = "_".join(["test", parser, backend, version, file_format, basename])
+    name = f"test_{parser}_{backend}_{version}_{file_format}_{basename}"
     return name
 
 
@@ -82,7 +82,7 @@ def {testcase_name}():
     os.chdir(cur)
 """
             print(code)
-            exec(code, globals())
+            exec(code, globals())  # noqa: S102
 
 
 for parser in ("BaseParser", "ResolvingParser"):

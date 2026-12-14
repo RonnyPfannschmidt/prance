@@ -25,8 +25,8 @@ def test_stringify_keys():
 
     def assert_object_identity(key, first, second):
         ret = None
-        for k1, v1 in first.items():
-            for k2, v2 in second.items():
+        for k1 in first:
+            for k2 in second:
                 if k1 == key and k2 == key:
                     assert id(k1) == id(k2)
                     ret = id(k1)
@@ -46,13 +46,13 @@ def test_stringify_keys():
 
     # for all other keys we find in the test set, there must exist a
     # stringified version of it in the result set
-    for key, value in test.items():
+    for key in test:
         if key in found:
             continue
 
         assert str(key) in result
 
-    for key, value in test["nested"].items():
+    for key in test["nested"]:
         if key in found:
             continue
 

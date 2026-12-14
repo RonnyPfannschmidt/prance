@@ -174,7 +174,7 @@ def stress_deep_chains(url: str) -> None:
             print(f"{depth:>8}  {elapsed * 1000:>10.1f}  {'OK':>20}")
         except RecursionError:
             print(f"{depth:>8}  {'—':>10}  {'RecursionError':>20}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - report any failure
             name = type(e).__name__
             print(f"{depth:>8}  {'—':>10}  {name:>20}")
         sys.stdout.flush()
@@ -203,7 +203,7 @@ def stress_recursive_refs(url: str) -> None:
             print(f"{limit:>10}  {elapsed * 1000:>10.1f}  {'OK':>20}")
         except RecursionError:
             print(f"{limit:>10}  {'—':>10}  {'RecursionError':>20}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - report any failure
             name = type(e).__name__
             print(f"{limit:>10}  {'—':>10}  {name:>20}")
         sys.stdout.flush()

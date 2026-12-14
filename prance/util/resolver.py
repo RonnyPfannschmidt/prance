@@ -631,5 +631,5 @@ class RefResolver:
             return path_get(contents, obj_path)
         except (KeyError, IndexError, TypeError) as ex:
             raise _url.ResolutionError(
-                f'Cannot resolve reference "{ref_url.geturl()}": {str(ex)}'
+                f'Cannot resolve reference "{ref_url.geturl()}": {ex!s}'
             )

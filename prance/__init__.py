@@ -15,8 +15,9 @@ Swagger/OpenAPI 2.0, and emit ``DeprecationWarning`` when selected.
 __author__ = "Jens Finkhaeuser"
 __copyright__ = "Copyright (c) 2016-2021 Jens Finkhaeuser"
 __license__ = "MIT"
-__all__ = ("util", "mixins", "cli", "convert")
+__all__ = ("cli", "convert", "mixins", "util")
 import sys
+from typing import ClassVar
 
 from packaging.version import Version
 
@@ -51,7 +52,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
     functionality.
     """
 
-    BACKENDS = {
+    BACKENDS: ClassVar[dict[str, tuple[tuple[int, ...], str]]] = {
         "flex": ((2,), "_validate_flex"),
         "swagger-spec-validator": ((2,), "_validate_swagger_spec_validator"),
         "openapi-spec-validator": ((2, 3), "_validate_openapi_spec_validator"),
@@ -118,7 +119,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         from .util import default_validation_backend
 
         self.backend = self.options.get("backend", default_validation_backend())
-        if self.backend not in BaseParser.BACKENDS.keys():
+        if self.backend not in BaseParser.BACKENDS:
             raise ValueError(
                 f"Backend may only be one of {BaseParser.BACKENDS.keys()}!"
             )
@@ -137,7 +138,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         if not lazy:
             self.parse()
 
-    def parse(self):  # noqa: F811
+    def parse(self):
         """
         When the BaseParser was lazily created, load and parse now.
 

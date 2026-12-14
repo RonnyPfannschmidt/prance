@@ -86,16 +86,16 @@ filename = "CHANGES.rst"
 directory = "changelog.d"
 
 [tool.ruff]
-line-length = 88
 extend-exclude = ["docs/source/conf.py", "prance/_version.py"]
 
 [tool.ruff.lint]
-select = [
-    "E", "W", "F",  # pycodestyle, pyflakes (former flake8)
-    "Q",                   # flake8-quotes
-    "D",                   # pydocstyle (former flake8-docstrings)
-    "I",                   # isort (former reorder-python-imports)
-    "UP",                  # pyupgrade
+extend-select = [
+    "E",   # full pycodestyle errors (default is only E4/E7/E9)
+    "W",   # pycodestyle warnings
+    "Q",   # flake8-quotes
+    "D",   # pydocstyle
+    "I",   # isort
+    "UP",  # pyupgrade
 ]
 
 [tool.ruff.lint.pydocstyle]
