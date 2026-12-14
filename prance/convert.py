@@ -52,7 +52,7 @@ def convert_str(spec_str, filename=None, **kwargs):
     return r.text, "{}; {}".format(r.headers["content-type"], r.apparent_encoding)
 
 
-def convert_url(url, cache={}):  # noqa: B006 - shared cache
+def convert_url(url, cache=None):
     """
     Fetch a URL, and try to convert it to OpenAPI 3.x.y.
 
