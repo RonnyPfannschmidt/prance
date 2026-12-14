@@ -85,3 +85,25 @@ package = "prance"
 package_dir = "."
 filename = "CHANGES.rst"
 directory = "changelog.d"
+
+[tool.ruff]
+extend-exclude = ["docs/source/conf.py", "prance/_version.py"]
+
+[tool.ruff.lint]
+extend-select = [
+    "E",   # full pycodestyle errors (default is only E4/E7/E9)
+    "W",   # pycodestyle warnings
+    "Q",   # flake8-quotes
+    "D",   # pydocstyle
+    "I",   # isort
+    "UP",  # pyupgrade
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.isort]
+force-single-line = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "E501"]

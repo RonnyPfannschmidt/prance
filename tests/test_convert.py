@@ -7,9 +7,9 @@ __all__ = ()
 
 import pytest
 
-from . import none_of
-
 from prance import convert
+
+from . import none_of
 
 
 @pytest.fixture
@@ -66,7 +66,7 @@ def test_convert_petstore_json(petstore_json):
 
 @pytest.mark.requires_network()
 def test_convert_petstore_yaml_explicit_name(petstore_yaml):
-    converted, content_type = convert.convert_str(petstore_yaml, filename="foo.yml")
+    _converted, content_type = convert.convert_str(petstore_yaml, filename="foo.yml")
 
     # Check correct content type
     assert "yaml" in content_type
@@ -95,7 +95,9 @@ def test_convert_url():
 
 @pytest.mark.requires_network()
 def test_convert_spec():
-    from prance import BaseParser, ResolvingParser, ValidationError
+    from prance import BaseParser
+    from prance import ResolvingParser
+    from prance import ValidationError
 
     parser = BaseParser("tests/specs/petstore.yaml")
 
@@ -114,7 +116,9 @@ def test_convert_spec():
 
 @pytest.mark.requires_network()
 def test_convert_parser_lazy_swagger_backend():
-    from prance import BaseParser, ResolvingParser, ValidationError
+    from prance import BaseParser
+    from prance import ResolvingParser
+    from prance import ValidationError
 
     parser = BaseParser("tests/specs/petstore.yaml")
 

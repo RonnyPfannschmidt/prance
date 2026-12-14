@@ -33,7 +33,7 @@ def convert_str(spec_str, filename=None, **kwargs):
     # Parse, but discard the results. The function raises parse error.
     from .util.formats import parse_spec_details
 
-    spec, content_type, extension = parse_spec_details(spec_str, filename, **kwargs)
+    _spec, content_type, _extension = parse_spec_details(spec_str, filename, **kwargs)
 
     # Ok, parsing went fine, so let's convert.
     data = spec_str
@@ -47,14 +47,12 @@ def convert_str(spec_str, filename=None, **kwargs):
         "https://converter.swagger.io/api/convert", data=data, headers=headers
     )
     if not r.ok:  # pragma: nocover
-        raise ConversionError(
-            "Could not convert spec: %d %s" % (r.status_code, r.reason)
-        )
+        raise ConversionError(f"Could not convert spec: {r.status_code} {r.reason}")
 
     return r.text, "{}; {}".format(r.headers["content-type"], r.apparent_encoding)
 
 
-def convert_url(url, cache={}):
+def convert_url(url, cache={}):  # noqa: B006 - shared cache
     """
     Fetch a URL, and try to convert it to OpenAPI 3.x.y.
 
@@ -133,7 +131,7 @@ def convert_spec(parser_or_spec, parser_klass=None, *args, **kwargs):
     serialized = formats.serialize_spec(spec, content_type="application/yaml")
 
     # Convert serialized
-    converted, ctype = convert_str(serialized, content_type="application/yaml")
+    converted, _ctype = convert_str(serialized, content_type="application/yaml")
 
     # Create parser with options
     result = klass(spec_string=converted, **options)

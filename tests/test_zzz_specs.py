@@ -5,11 +5,15 @@ __copyright__ = "Copyright (c) 2018 Jens Finkhaeuser"
 __license__ = "MIT"
 __all__ = ()
 
-import pytest
+import os
+import os.path
 
-from prance import ResolvingParser
-from prance import ValidationError
-from prance.util.fs import FileNotFoundError
+# Used by the generated test code exec'd below.
+import pytest  # noqa: F401
+
+from prance import ResolvingParser  # noqa: F401
+from prance import ValidationError  # noqa: F401
+from prance.util.fs import FileNotFoundError  # noqa: F401
 
 
 def make_name(path, parser, backend, version, file_format, entry):
@@ -20,7 +24,7 @@ def make_name(path, parser, backend, version, file_format, entry):
     version = version.replace(".", "")
     backend = backend.replace("-", "_")
 
-    name = "_".join(["test", parser, backend, version, file_format, basename])
+    name = f"test_{parser}_{backend}_{version}_{file_format}_{basename}"
     return name
 
 
@@ -32,8 +36,6 @@ def make_name(path, parser, backend, version, file_format, entry):
 # - file format
 # - file
 # That gives >50 test cases
-
-import os, os.path
 
 base = os.path.join("tests", "examples")
 
@@ -52,7 +54,7 @@ def iter_entries(parser, backend, version, file_format, path):
         elif os.path.isdir(full):
             if parser == "BaseParser":
                 continue  # skip separate files for the BaseParser
-            full = os.path.join(full, "spec", "swagger.%s" % (file_format))
+            full = os.path.join(full, "spec", f"swagger.{file_format}")
             if os.path.isfile(full):
                 testcase_name = make_name(
                     full, parser, backend, version, file_format, entry
@@ -80,7 +82,7 @@ def {testcase_name}():
     os.chdir(cur)
 """
             print(code)
-            exec(code, globals())
+            exec(code, globals())  # noqa: S102
 
 
 for parser in ("BaseParser", "ResolvingParser"):

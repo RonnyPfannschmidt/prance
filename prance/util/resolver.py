@@ -117,8 +117,8 @@ def default_reclimit_handler(limit, parsed_url, recursions=()):
     path = "\n".join(path)
 
     raise _url.ResolutionError(
-        "Recursion reached limit of %d trying to "
-        'resolve "%s"!\n%s' % (limit, parsed_url.geturl(), path)
+        f"Recursion reached limit of {limit} trying to "
+        f'resolve "{parsed_url.geturl()}"!\n{path}'
     )
 
 
@@ -613,9 +613,8 @@ class RefResolver:
             from urllib.parse import urlunparse
 
             raise ValueError(
-                "Scheme {!r} is not recognized in reference URL: {}".format(
-                    ref_url.scheme, urlunparse(ref_url)
-                )
+                f"Scheme {ref_url.scheme!r} is not recognized in reference URL: "
+                f"{urlunparse(ref_url)}"
             )
 
     def _fetch_ref_value(self, ref_url, obj_path):
@@ -632,5 +631,5 @@ class RefResolver:
             return path_get(contents, obj_path)
         except (KeyError, IndexError, TypeError) as ex:
             raise _url.ResolutionError(
-                f'Cannot resolve reference "{ref_url.geturl()}": {str(ex)}'
+                f'Cannot resolve reference "{ref_url.geturl()}": {ex!s}'
             )

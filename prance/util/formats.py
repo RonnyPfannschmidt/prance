@@ -10,7 +10,7 @@ class ParseError(ValueError):
     pass  # pragma: nocover
 
 
-def __format_preferences(filename, content_type):  # noqa: N802
+def __format_preferences(filename, content_type):
     """
     Detect the format based on file name and content type.
 
@@ -33,17 +33,17 @@ def __format_preferences(filename, content_type):  # noqa: N802
 
         _, ext = splitext(filename)
 
-        for extensions in __EXT_TO_FORMAT.keys():
+        for extensions, fmt in __EXT_TO_FORMAT.items():
             if ext in extensions:
-                best = __EXT_TO_FORMAT[extensions]
+                best = fmt
 
     elif content_type:
         # Split off the first part of the content type; for us, that's enough.
         content_type = content_type.split(";")[0]
 
-        for ctypes in __MIME_TO_FORMAT.keys():
+        for ctypes, fmt in __MIME_TO_FORMAT.items():
             if content_type in ctypes:
-                best = __MIME_TO_FORMAT[ctypes]
+                best = fmt
 
     # If we have no best format yet, we need to use a heuristic. This is tricky;
     # Swagger is largely YAML-based, but JSON is used for remote references. In
@@ -61,8 +61,9 @@ def __format_preferences(filename, content_type):  # noqa: N802
 
 
 # Basic parse functions
-def __parse_yaml(spec_str):  # noqa: N802
-    from ruamel.yaml import YAML, parser
+def __parse_yaml(spec_str):
+    from ruamel.yaml import YAML
+    from ruamel.yaml import parser
 
     try:
         yaml = YAML(typ="safe")
@@ -71,7 +72,7 @@ def __parse_yaml(spec_str):  # noqa: N802
         raise ParseError(str(err))
 
 
-def __parse_json(spec_str):  # noqa: N802
+def __parse_json(spec_str):
     import json
 
     try:
@@ -81,8 +82,9 @@ def __parse_json(spec_str):  # noqa: N802
 
 
 # Basic serialization functions
-def __serialize_yaml(specs):  # noqa: N802
+def __serialize_yaml(specs):
     import io
+
     from ruamel.yaml import YAML
 
     yaml = YAML()
@@ -91,7 +93,7 @@ def __serialize_yaml(specs):  # noqa: N802
     return buf.getvalue().decode("UTF-8")
 
 
-def __serialize_json(specs):  # noqa: N802
+def __serialize_json(specs):
     # The default encoding is utf-8, no need to specify it. But we need to switch
     # off ensure_ascii, otherwise we do not get a unicode string back.
     import json
@@ -201,7 +203,7 @@ def parse_spec(spec_str, filename=None, **kwargs):
     :rtype: dict
     :raises ParseError: when parsing fails.
     """
-    result, ctype, ext = parse_spec_details(spec_str, filename, **kwargs)
+    result, _ctype, _ext = parse_spec_details(spec_str, filename, **kwargs)
     return result
 
 
