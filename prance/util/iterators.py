@@ -44,7 +44,8 @@ def item_iterator(value, path=()):
     # Yield the top-level object, always
     yield path, value
 
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Mapping
+    from collections.abc import Sequence
 
     # For dict and list like objects, we also need to yield each item
     # recursively.

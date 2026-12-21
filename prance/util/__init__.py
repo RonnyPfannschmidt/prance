@@ -3,7 +3,7 @@
 __author__ = "Jens Finkhaeuser"
 __copyright__ = "Copyright (c) 2016-2021 Jens Finkhaeuser"
 __license__ = "MIT"
-__all__ = ("iterators", "fs", "formats", "resolver", "url", "path", "exceptions")
+__all__ = ("exceptions", "formats", "fs", "iterators", "path", "resolver", "url")
 
 
 def stringify_keys(data):
@@ -15,10 +15,11 @@ def stringify_keys(data):
         but the same values.
     """
     from collections.abc import Mapping
+    from typing import Any
 
     assert isinstance(data, Mapping)
 
-    ret = type(data)()
+    ret: Any = type(data)()
     for key, value in data.items():
         if not isinstance(key, str):
             key = str(key)

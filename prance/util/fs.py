@@ -7,7 +7,7 @@ __all__ = ()
 
 
 # Re-define an error for backwards compatibility
-FileNotFoundError = FileNotFoundError  # pragma: no cover
+FileNotFoundError = FileNotFoundError  # noqa: PLW0127  # pragma: no cover
 
 
 # The following constant and function are taken from
@@ -262,7 +262,7 @@ def detect_encoding(filename, default_to_utf8=True, **kwargs):
             # which is a bonus in some environments, but it's not as precise.
             import chardet
 
-            encoding = chardet.detect(raw)["encoding"].lower()
+            encoding = (chardet.detect(raw)["encoding"] or "ascii").lower()
 
             # Chardet is more brutal in that it reports ASCII if none of the first
             # Bytes contain high bits. To emulate ICU, we just bump up the detected

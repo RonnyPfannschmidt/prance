@@ -1,34 +1,60 @@
-default_language_version:
-  python: python3.10
 repos:
-- repo: https://github.com/asottile/reorder-python-imports
-  rev: v3.10.0
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.17.7
   hooks:
-  - id: reorder-python-imports
-    args: [--py310-plus]
-- repo: https://github.com/asottile/pyupgrade
-  rev: v3.7.0
-  hooks:
-  - id: pyupgrade
-    args: [--py310-plus]
-
-- repo: https://github.com/psf/black
-  rev: 23.3.0
-  hooks:
-  - id: black
+  - id: ruff-check
+    args: [--fix]
+  - id: ruff-format
 
 - repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v4.4.0
+  rev: v6.0.0
   hooks:
   - id: trailing-whitespace
   - id: end-of-file-fixer
   #- id: check-yaml
   - id: debug-statements
-- repo: https://github.com/pycqa/flake8
-  rev: '6.0.0'
+
+- repo: https://github.com/pre-commit/mirrors-mypy
+  rev: v2.4.1
   hooks:
-  - id: flake8
-    exclude: tests
+  - id: mypy
+    # check the whole package as configured in pyproject.toml
+    args: [--config-file=pyproject.toml]
+    pass_filenames: false
     additional_dependencies:
-    - flake8-quotes>=3.3.2
-    - flake8-docstrings>=1.7.0
+    - chardet>=5.2
+    - ruamel.yaml>=0.18.16
+    - requests>=2.32.5
+    - packaging>=25.0
+    - click>=8.3.0
+    - openapi-spec-validator~=0.9.0
+    - swagger-spec-validator~=3.0.4
+    - orjson>=3.9
+    - types-requests
+    - types-PyYAML
+    - types-jsonschema
+
+# ty-pre-commit resolves dependencies through `uv check`, which needs network
+# at hook run time (not available on pre-commit.ci), so run ty from a local
+# hook env that pre-commit builds with the same dependencies as mypy.
+- repo: local
+  hooks:
+  - id: ty
+    name: ty
+    language: python
+    entry: ty check
+    pass_filenames: false
+    types_or: [python, pyi]
+    additional_dependencies:
+    - ty==1.4.0
+    - chardet>=5.2
+    - ruamel.yaml>=0.18.16
+    - requests>=2.32.5
+    - packaging>=25.0
+    - click>=8.3.0
+    - openapi-spec-validator~=0.9.0
+    - swagger-spec-validator~=3.0.4
+    - orjson>=3.9
+    - types-requests
+    - types-PyYAML
+    - types-jsonschema

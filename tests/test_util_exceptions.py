@@ -7,8 +7,8 @@ __all__ = ()
 
 import pytest
 
-from prance.util import exceptions
 from prance import ValidationError
+from prance.util import exceptions
 
 
 def test_reraise_without_value_no_extra_message():

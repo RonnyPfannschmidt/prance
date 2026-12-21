@@ -56,7 +56,7 @@ def absurl(url, relative_to=None):
             url = fs.to_posix(url)
         try:
             parsed = parse.urlparse(url)
-        except Exception as ex:
+        except Exception as ex:  # noqa: BLE001 - urlparse raises varied types
             from .exceptions import raise_from
 
             raise_from(ResolutionError, ex, f"Unable to parse url: {url}")
@@ -80,7 +80,9 @@ def absurl(url, relative_to=None):
     # That is, we'll have to set the fragment of the reference URL to that
     # of the input URL, and return the result.
     import os.path
-    from .fs import from_posix, abspath
+
+    from .fs import abspath
+    from .fs import from_posix
 
     result_list = None
     if not parsed.path:
@@ -104,7 +106,7 @@ def absurl(url, relative_to=None):
             )
         if reference.scheme not in (None, "", "file"):
             raise ResolutionError(
-                "Cannot build an absolute file URL with a non-file" " reference!"
+                "Cannot build an absolute file URL with a non-file reference!"
             )
 
         result_list = list(parsed)
@@ -148,7 +150,7 @@ def split_url_reference(base_url, reference):
     return parsed_url, obj_path
 
 
-def fetch_url_text(url, cache={}, encoding=None):
+def fetch_url_text(url, cache=None, encoding=None):
     """
     Fetch the URL.
 
@@ -167,6 +169,9 @@ def fetch_url_text(url, cache={}, encoding=None):
     :return: The resource text of the URL, and the content type.
     :rtype: tuple
     """
+    if cache is None:
+        cache = {}
+
     url_key = "text_" + urlresource(url)
     entry = cache.get(url_key, None)
     if entry is not None:
@@ -177,7 +182,8 @@ def fetch_url_text(url, cache={}, encoding=None):
     content = None
     content_type = None
     if url.scheme in (None, "", "file"):
-        from .fs import read_file, from_posix
+        from .fs import from_posix
+        from .fs import read_file
 
         try:
             content = read_file(from_posix(url.path), encoding)
@@ -196,7 +202,8 @@ def fetch_url_text(url, cache={}, encoding=None):
 
         path = files(package).joinpath(path)
 
-        from .fs import read_file, from_posix
+        from .fs import from_posix
+        from .fs import read_file
 
         content = read_file(from_posix(path), encoding)
     else:
@@ -205,8 +212,8 @@ def fetch_url_text(url, cache={}, encoding=None):
         response = requests.get(url.geturl())
         if not response.ok:  # pragma: nocover
             raise ResolutionError(
-                'Cannot fetch URL "%s": %d %s'
-                % (url.geturl(), response.status_code, response.reason)
+                f'Cannot fetch URL "{url.geturl()}": '
+                f"{response.status_code} {response.reason}"
             )
         content_type = response.headers.get("content-type", "text/plain")
         content = response.text
@@ -215,7 +222,7 @@ def fetch_url_text(url, cache={}, encoding=None):
     return content, content_type
 
 
-def fetch_url(url, cache={}, encoding=None, strict=True):
+def fetch_url(url, cache=None, encoding=None, strict=True):
     """
     Fetch the URL and parse the contents.
 
@@ -230,6 +237,9 @@ def fetch_url(url, cache={}, encoding=None, strict=True):
     :return: The parsed file.
     :rtype: dict
     """
+    if cache is None:
+        cache = {}
+
     # Return from cache, if parsed result is already present.
     url_key = (urlresource(url), strict)
     entry = cache.get(url_key, None)

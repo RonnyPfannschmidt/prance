@@ -15,8 +15,9 @@ Swagger/OpenAPI 2.0, and emit ``DeprecationWarning`` when selected.
 __author__ = "Jens Finkhaeuser"
 __copyright__ = "Copyright (c) 2016-2021 Jens Finkhaeuser"
 __license__ = "MIT"
-__all__ = ("util", "mixins", "cli", "convert")
+__all__ = ("cli", "convert", "mixins", "util")
 import sys
+from typing import ClassVar
 
 from packaging.version import Version
 
@@ -51,7 +52,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
     functionality.
     """
 
-    BACKENDS = {
+    BACKENDS: ClassVar[dict[str, tuple[tuple[int, ...], str]]] = {
         "flex": ((2,), "_validate_flex"),
         "swagger-spec-validator": ((2,), "_validate_swagger_spec_validator"),
         "openapi-spec-validator": ((2, 3), "_validate_openapi_spec_validator"),
@@ -93,9 +94,10 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         # Keep the parameters around for later use
         self.url = None
         if url:
-            from .util.url import absurl
-            from .util.fs import abspath
             import os
+
+            from .util.fs import abspath
+            from .util.url import absurl
 
             self.url = absurl(url, abspath(os.getcwd()))
         else:
@@ -107,7 +109,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         self.specification = None
         self.version = None
         self.version_name = None
-        self.version_parsed = ()
+        self.version_parsed: tuple[int, ...] = ()
         self.valid = False
 
         # Add kw args as options
@@ -117,7 +119,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         from .util import default_validation_backend
 
         self.backend = self.options.get("backend", default_validation_backend())
-        if self.backend not in BaseParser.BACKENDS.keys():
+        if self.backend not in BaseParser.BACKENDS:
             raise ValueError(
                 f"Backend may only be one of {BaseParser.BACKENDS.keys()}!"
             )
@@ -136,7 +138,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         if not lazy:
             self.parse()
 
-    def parse(self):  # noqa: F811
+    def parse(self):
         """
         When the BaseParser was lazily created, load and parse now.
 
@@ -184,9 +186,7 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         if spec_version is None:
             spec_version = self.specification.get("swagger", None)
         if spec_version is None:
-            raise ValidationError(
-                "Could not determine specification schema " "version!"
-            )
+            raise ValidationError("Could not determine specification schema version!")
 
         # Try parsing the spec version, examine the first component.
         import packaging.version
@@ -194,8 +194,8 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
         parsed = packaging.version.parse(spec_version)
         if parsed.major not in versions:
             raise ValidationError(
-                'Version mismatch: selected backend "%s"'
-                " does not support specified version %s!" % (self.backend, spec_version)
+                f'Version mismatch: selected backend "{self.backend}"'
+                f" does not support specified version {spec_version}!"
             )
 
         # Validate the parsed specs, using the given validation backend.
@@ -212,15 +212,15 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
 
         stringified = str(version)
         if prefix == BaseParser.SPEC_VERSION_2_PREFIX:
-            stringified = "%d.%d" % (version.major, version.minor)
+            stringified = f"{version.major}.{version.minor}"
         self.version = f"{self.version_name} {stringified}"
 
     def _validate_flex(self, spec_version: Version):  # pragma: nocover
         # Set the version independently of whether validation succeeds
         self.__set_version(BaseParser.SPEC_VERSION_2_PREFIX, spec_version)
 
-        from flex.exceptions import ValidationError as JSEValidationError
         from flex.core import parse as validate
+        from flex.exceptions import ValidationError as JSEValidationError
 
         try:
             validate(self.specification)
@@ -248,8 +248,8 @@ class BaseParser(mixins.YAMLMixin, mixins.JSONMixin):
     def _validate_openapi_spec_validator(
         self, spec_version: Version
     ):  # pragma: nocover
-        from openapi_spec_validator import validate
         from jsonschema.exceptions import ValidationError as JSEValidationError
+        from openapi_spec_validator import validate
         from referencing.exceptions import Unresolvable
 
         # Validate according to detected version. Unsupported versions are

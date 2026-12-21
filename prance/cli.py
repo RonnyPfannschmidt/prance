@@ -12,19 +12,20 @@ import prance
 from prance.util import default_validation_backend
 
 
-def __write_to_file(filename, specs):  # noqa: N802
+def __write_to_file(filename, specs):
     """
     Write specs to the given filename.
 
     This takes into account file name extensions as per `fs.write_file`.
     """
-    from prance.util import fs, formats
+    from prance.util import formats
+    from prance.util import fs
 
     contents = formats.serialize_spec(specs, filename)
     fs.write_file(filename, contents)
 
 
-def __parser_kwargs(  # noqa: N802
+def __parser_kwargs(
     resolve: bool,
     backend: str,
     strict: bool,
@@ -32,7 +33,12 @@ def __parser_kwargs(  # noqa: N802
     allow_recursion: bool = False,
 ) -> dict:
     """Build common parser kwargs and echo resolve-related messages."""
-    kwargs: dict = dict(lazy=True, backend=backend, strict=strict, encoding=encoding)
+    kwargs: dict = {
+        "lazy": True,
+        "backend": backend,
+        "strict": strict,
+        "encoding": encoding,
+    }
     if resolve:
         click.echo(" -> Resolving external references.")
         if allow_recursion:
@@ -45,7 +51,7 @@ def __parser_kwargs(  # noqa: N802
     return kwargs
 
 
-def __make_parser(  # noqa: N802
+def __make_parser(
     *,
     url: str | None = None,
     spec_string: str | None = None,
@@ -61,7 +67,7 @@ def __make_parser(  # noqa: N802
     return klass(url=url, spec_string=spec_string, **kwargs)
 
 
-def __parser_for_url(  # noqa: N802
+def __parser_for_url(
     url: str,
     resolve: bool,
     backend: str,
@@ -93,7 +99,7 @@ def __parser_for_url(  # noqa: N802
     return parser, formatted
 
 
-def __parser_for_stdin(  # noqa: N802
+def __parser_for_stdin(
     resolve: bool,
     backend: str,
     strict: bool,
@@ -102,8 +108,8 @@ def __parser_for_stdin(  # noqa: N802
 ) -> tuple:
     """Return a parser instance for a spec read from stdin (``-``)."""
     click.echo('Processing "-" (stdin)...')
-    stream = click.get_text_stream("stdin", encoding=encoding)
-    spec_string = stream.read()
+    with click.open_file("-", encoding=encoding) as stream:
+        spec_string = stream.read()
     parser = __make_parser(
         spec_string=spec_string,
         resolve=resolve,
@@ -115,15 +121,15 @@ def __parser_for_stdin(  # noqa: N802
     return parser, "-"
 
 
-def __validate(parser, name):  # noqa: N802
+def __validate(parser, name):
     """Validate a spec using this parser."""
-    from prance.util.url import ResolutionError
     from prance import ValidationError
+    from prance.util.url import ResolutionError
 
     try:
         parser.parse()
     except (ResolutionError, ValidationError) as err:
-        msg = f'ERROR in "{name}" [{type(err).__name__}]: {str(err)}'
+        msg = f'ERROR in "{name}" [{type(err).__name__}]: {err!s}'
         click.secho(msg, err=True, fg="red")
         import sys
 
@@ -157,7 +163,7 @@ class GroupWithCommandOptions(click.Group):
         def command_invoke(ctx):
             """Insert invocation of group function."""
             # separate the group parameters
-            ctx.obj = dict(_params=dict())
+            ctx.obj = {"_params": {}}
             for param in self.params:
                 name = param.name
                 ctx.obj["_params"][name] = ctx.params[name]
@@ -179,7 +185,7 @@ class GroupWithCommandOptions(click.Group):
 @click.option(
     "--resolve/--no-resolve",
     default=True,
-    help="Resolve external references before validation. The default is to " "do so.",
+    help="Resolve external references before validation. The default is to do so.",
 )
 @click.option(
     "--backend",
@@ -260,7 +266,7 @@ def validate(ctx, output_file, urls):
         )
     if output_file and len(urls) > 1:
         raise click.UsageError(
-            "If --output-file is given, only one input URL " "is allowed!"
+            "If --output-file is given, only one input URL is allowed!"
         )
     if urls.count("-") > 1:
         raise click.UsageError("stdin (-) can only be used once.")
@@ -368,14 +374,15 @@ def convert(url_or_path, output_file):
     version of the specs.
     """
     # Convert call
-    from .util import url
     import os
+
+    from .util import url
 
     absurl = url.absurl(url_or_path, os.getcwd())
 
     from .convert import convert_url
 
-    content, content_type = convert_url(absurl)
+    content, _content_type = convert_url(absurl)
 
     # Write output
     if output_file is None:
