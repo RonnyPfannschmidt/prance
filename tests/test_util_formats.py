@@ -134,3 +134,28 @@ def test_serialize_yaml_ctype():
     # Force YAML with content type
     serialized = formats.serialize_spec(specs, None, content_type="text/yaml")
     assert "foo: bar" in serialized
+
+
+def test_serialize_yaml_case_insensitive_extension():
+    specs = {"foo": "bar"}
+
+    # Upper/mixed case file name extensions are still YAML
+    for name in ("foo.YAML", "foo.YML", "foo.Yml"):
+        serialized = formats.serialize_spec(specs, name)
+        assert "foo: bar" in serialized, name
+
+    serialized = formats.serialize_spec(specs, "foo.JSON")
+    assert serialized.startswith("{")
+
+
+def test_serialize_yaml_case_insensitive_ctype():
+    specs = {"foo": "bar"}
+
+    # Media types are case-insensitive, and may carry surrounding whitespace
+    serialized = formats.serialize_spec(specs, None, content_type="Text/YAML")
+    assert "foo: bar" in serialized
+
+    serialized = formats.serialize_spec(
+        specs, None, content_type=" application/yaml ; charset=utf-8"
+    )
+    assert "foo: bar" in serialized
