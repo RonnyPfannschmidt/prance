@@ -32,6 +32,7 @@ def __format_preferences(filename, content_type):
         from os.path import splitext
 
         _, ext = splitext(filename)
+        ext = ext.lower()
 
         for extensions, fmt in __EXT_TO_FORMAT.items():
             if ext in extensions:
@@ -39,7 +40,7 @@ def __format_preferences(filename, content_type):
 
     elif content_type:
         # Split off the first part of the content type; for us, that's enough.
-        content_type = content_type.split(";")[0]
+        content_type = content_type.split(";")[0].strip().lower()
 
         for ctypes, fmt in __MIME_TO_FORMAT.items():
             if content_type in ctypes:
