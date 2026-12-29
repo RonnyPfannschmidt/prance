@@ -30,14 +30,14 @@ def urlresource(url):
 
 def absurl(url, relative_to=None):
     """
-    Turn relative file URLs into absolute file URLs.
+    Resolve relative file and HTTP(S) URLs.
 
     This is necessary, because while JSON pointers do not allow relative file
     URLs, Swagger/OpenAPI explicitly does. We need to make relative paths
     absolute before passing them off to jsonschema for verification.
 
-    Non-file URLs are left untouched. URLs without scheme are assumed to be file
-    URLs.
+    Resolve references without a scheme against an HTTP(S) base using URL
+    semantics. Otherwise, assume they are file paths.
 
     :param str/tuple url: The input URL.
     :param str/tuple relative_to: [optional] The URL to which the input URL is
@@ -53,9 +53,9 @@ def absurl(url, relative_to=None):
         if is_pathname_valid(url):
             from . import fs
 
-            url = fs.to_posix(url)
+            parsed = fs.to_posix(url)
         try:
-            parsed = parse.urlparse(url)
+            parsed = parse.urlparse(parsed)
         except Exception as ex:  # noqa: BLE001 - urlparse raises varied types
             from .exceptions import raise_from
 
@@ -75,6 +75,11 @@ def absurl(url, relative_to=None):
 
             reference = fs.to_posix(reference)
         reference = parse.urlparse(reference)
+
+    if reference and reference.scheme in ("http", "https") and not parsed.scheme:
+        # Use the original URL: on Windows, to_posix can add a leading slash.
+        target = url if isinstance(url, str) else url.geturl()
+        return parse.urlparse(parse.urljoin(reference.geturl(), target))
 
     # If the input URL has no path, we assume only its fragment matters.
     # That is, we'll have to set the fragment of the reference URL to that
