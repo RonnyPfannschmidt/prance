@@ -29,6 +29,18 @@ def test_absurl_http_fragment():
     assert res.fragment == "another"
 
 
+@pytest.mark.parametrize(
+    ("reference", "expected"),
+    [
+        ("../types.yaml?version=2#/Pet", "https://foo.bar/types.yaml?version=2#/Pet"),
+        ("/models.yaml", "https://foo.bar/models.yaml"),
+    ],
+)
+def test_absurl_https_relative(reference, expected):
+    base = url.absurl("https://foo.bar/api/openapi.yaml")
+    assert url.absurl(reference, base).geturl() == expected
+
+
 @pytest.mark.skipif(platform("win32"), reason="Skip on win32")
 def test_absurl_file_posix():
     base = "file:///etc/passwd"
@@ -76,8 +88,9 @@ def test_absurl_relfile():
     test = "relative.file"
     with pytest.raises(url.ResolutionError):
         url.absurl(test)
+    assert url.absurl(test, base).geturl() == "http://foo.bar/relative.file"
     with pytest.raises(url.ResolutionError):
-        url.absurl(test, base)
+        url.absurl("file:relative.file", base)
 
 
 @pytest.mark.skipif(platform("win32"), reason="Skip on win32")

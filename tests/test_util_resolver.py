@@ -88,6 +88,27 @@ def test_resolver_named(mock_get, externals_file):
 
 
 @patch("requests.get")
+def test_resolver_relative_http_references(mock_get):
+    from .mock_response import MockResponse
+
+    mock_get.side_effect = [
+        MockResponse(text="Pet: {$ref: 'types.yaml#/Animal'}"),
+        MockResponse(text="Animal: {type: object}"),
+    ]
+    res = resolver.RefResolver(
+        {"pet": {"$ref": "models/pets.yaml#/Pet"}},
+        "https://example.com/api/openapi.yaml",
+    )
+    res.resolve_references()
+
+    assert res.specs["pet"] == {"type": "object"}
+    assert [call.args[0] for call in mock_get.call_args_list] == [
+        "https://example.com/api/models/pets.yaml#/Pet",
+        "https://example.com/api/models/types.yaml#/Animal",
+    ]
+
+
+@patch("requests.get")
 def test_resolver_missing_reference(mock_get, missing_file):
     mock_get.side_effect = mock_get_petstore
 

@@ -1,0 +1,2 @@
+Resolve relative ``$ref`` paths in OpenAPI documents served over HTTP or HTTPS
+against the URL of the document containing each reference.
